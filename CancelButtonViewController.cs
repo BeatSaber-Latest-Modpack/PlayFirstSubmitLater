@@ -102,6 +102,9 @@ namespace PlayFirst
 
         private void SongPaused()
         {
+            if (!Plugin.CanDecide)
+                return;
+
             cancelbutton_view.UpdateText();
             cancelbutton_screen.gameObject.SetActive(true);            
         }

@@ -3,7 +3,9 @@ using IPA.Config;
 using IPA.Config.Stores;
 using PlayFirst.Installers;
 using SiraUtil.Zenject;
+using System;
 using System.Linq;
+using System.Reflection;
 using UnityEngine;
 
 namespace PlayFirst
@@ -16,6 +18,19 @@ namespace PlayFirst
         private static GameObject submitlater;
         private static AudioTimeSyncController sd_audiocontroller;
 
+
+        private static readonly Lazy<PropertyInfo> beatleader_replay = new Lazy<PropertyInfo>(() => FindFlag("BeatLeader.Replayer.ReplayerLauncher, BeatLeader", "IsStartedAsReplay"));
+        private static readonly Lazy<PropertyInfo> scoresaber_replay = new Lazy<PropertyInfo>(() => FindFlag("ScoreSaber.Features.Replays.ReplayStateRegistry, ScoreSaber", "IsPlaybackEnabled"));
+
+        // There's no score to decide about in practice mode and replays, and multiplayer can't be paused
+        internal static bool CanDecide =>
+            BS_Utils.Plugin.LevelData.Mode != BS_Utils.Gameplay.Mode.Multiplayer &&
+            BS_Utils.Plugin.LevelData.GameplayCoreSceneSetupData?.practiceSettings == null &&
+            !(beatleader_replay.Value?.GetValue(null) is true) &&
+            !(scoresaber_replay.Value?.GetValue(null) is true);
+
+        private static PropertyInfo FindFlag(string type, string property) =>
+            Type.GetType(type, false)?.GetProperty(property, BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
 
         [Init]
         public void Init(IPA.Logging.Logger logger, Config conf, Zenjector zenjector)
@@ -61,7 +76,7 @@ namespace PlayFirst
             disable_run = false;
             confirmed = false;
 
-            if (PluginConfig.Instance.always_show_on_pause)
+            if (PluginConfig.Instance.always_show_on_pause && CanDecide)
             {
                 CancelButtonViewController.Instance.ShowButton();
             }
@@ -99,8 +114,9 @@ namespace PlayFirst
             // Disable for MP: Unsure about pausing behaviour in MP
             // Disable for Campaign: Probably annoying if user habitually leaves this toggled on
             // Disable for Party: Probably no use case
+            // Disable for practice and replays: Scores are never submitted
             // If all score disabled, don't bother with this :)
-            if (PluginConfig.Instance.submitlater_enabled && BS_Utils.Plugin.LevelData.Mode == BS_Utils.Gameplay.Mode.Standard)
+            if (PluginConfig.Instance.submitlater_enabled && CanDecide && BS_Utils.Plugin.LevelData.Mode == BS_Utils.Gameplay.Mode.Standard)
             {
                 //Logger.log.Debug("Submit Later enabled");
 
