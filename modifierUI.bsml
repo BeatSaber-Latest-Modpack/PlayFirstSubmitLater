@@ -10,7 +10,7 @@
 		<slider-setting id='songduration_slider' value ='songduration_value' on-change='set_songduration_value' text='-----' increment='1' min='~min_time' max='~max_time' font-color='#00000000' hover-hint='Duration in seconds'></slider-setting>
 		<checkbox-setting value='disableallscores_enabled' on-change='set_disableallscores_enabled' text='~das_color' rich-text='true' hover-hint='Are you sure?'></checkbox-setting>
 	</settings-container>
-	<vertical pad-top='40'>
+	<vertical pad-top='54'>
 		<horizontal child-expand-width='true'>
 			<!--
 			<text text='PlayFirst(Pay[EvenMore]Later) v$1.0.0 by Zephyr#9125' font-color='#ff0080ff' font-size='3' align='Right'></text>
