@@ -84,7 +84,7 @@ namespace PlayFirst
             {
                 sd_audiocontroller = Resources.FindObjectsOfTypeAll<AudioTimeSyncController>().LastOrDefault();
 
-                if (sd_audiocontroller.songEndTime <= PluginConfig.Instance.songduration_threshold)
+                if (sd_audiocontroller != null && sd_audiocontroller.songEndTime <= PluginConfig.Instance.songduration_threshold)
                 {
                     BS_Utils.Gameplay.ScoreSubmission.DisableSubmission("Song Duration");
                     disable_run = true; // Pause Menu state
