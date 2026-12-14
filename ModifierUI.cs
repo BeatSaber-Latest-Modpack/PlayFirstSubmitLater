@@ -14,10 +14,14 @@ namespace PlayFirst
         private string sd_col;
         private string das_col;
 
+        private readonly GameplaySetup _gameplaySetup;
+
         public event PropertyChangedEventHandler PropertyChanged;
 
-        private ModifierUI()
+        private ModifierUI(GameplaySetup gameplaySetup)
         {
+            _gameplaySetup = gameplaySetup;
+
             if (PluginConfig.Instance.betternofail_enabled)
                 bnf_col = "<#00ff00>Better NoFail";
             else
@@ -36,17 +40,14 @@ namespace PlayFirst
 
         public void Initialize()
         {
-            GameplaySetup.instance.AddTab("PlayFirst", "PlayFirst.modifierUI.bsml", this);
+            _gameplaySetup.AddTab("PlayFirst", "PlayFirst.modifierUI.bsml", this);
             Donate.Refresh_Text();
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Donate_Update_Dynamic)));
         }
 
         public void Dispose()
         {
-            if (GameplaySetup.instance != null)
-            {
-                GameplaySetup.instance.RemoveTab("PlayFirst");
-            }
+            _gameplaySetup?.RemoveTab("PlayFirst");
         }
 
 
