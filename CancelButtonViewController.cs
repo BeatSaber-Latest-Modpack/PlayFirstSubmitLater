@@ -1,5 +1,6 @@
 ﻿using BeatSaberMarkupLanguage;
 using BeatSaberMarkupLanguage.FloatingScreen;
+using IPA.Loader;
 using UnityEngine;
 
 namespace PlayFirst
@@ -23,6 +24,11 @@ namespace PlayFirst
 
         internal readonly Vector3 position = new Vector3(-0.08f, 1.05f, 1.95f);
         internal readonly Quaternion rotation = new Quaternion(0f, 0f, 0f, 0f) * Quaternion.Euler(Vector3.up * 90);
+
+        // ScoreSaber adds a "Watch Replay" button to the pause menu, right where the panel is by default
+        private readonly Vector3 scoresaber_offset = new Vector3(0f, -0.25f, 0f);
+
+        private Vector3 DefaultPosition => PluginManager.GetPluginFromId("ScoreSaber") != null ? position + scoresaber_offset : position;
 
         internal void ShowButton()
         {
@@ -71,12 +77,13 @@ namespace PlayFirst
                 screen.HandleReleased += Screen_HandleReleased;
             }
 
-            screen.ScreenPosition = PluginConfig.Instance.position;
+            // The config has the default position until the panel is moved by the player
+            screen.ScreenPosition = PluginConfig.Instance.position == position ? DefaultPosition : PluginConfig.Instance.position;
             screen.ScreenRotation = PluginConfig.Instance.rotation;
 
             if (PluginConfig.Instance.reset_panel)
             {
-                screen.ScreenPosition = position;
+                screen.ScreenPosition = DefaultPosition;
                 screen.ScreenRotation = rotation;
 
                 PluginConfig.Instance.position = position;
