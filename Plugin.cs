@@ -47,6 +47,7 @@ namespace PlayFirst
             BS_Utils.Utilities.BSEvents.gameSceneLoaded += BSEvents_gameSceneLoaded;
             BS_Utils.Utilities.BSEvents.energyReachedZero += BSEvents_energyReachedZero;
             BS_Utils.Utilities.BSEvents.menuSceneLoaded += BSEvents_menuSceneLoaded;
+            BS_Utils.Utilities.BSEvents.LevelFinished += BSEvents_LevelFinished;
 
             // Notes: Creating this here crashes BS Utils and causes other errors
             //submitlater = new GameObject("SubmitLater");
@@ -65,6 +66,16 @@ namespace PlayFirst
             {
                 GameObject.Destroy(submitlater);
                 //Logger.log.Debug("Game Object Destroyed");
+            }
+        }
+
+        // The song keeps playing for a moment after quitting, the finished level must not be paused anymore
+        private void BSEvents_LevelFinished(object sender, BS_Utils.Utilities.LevelFinishedEventArgs args)
+        {
+            if (submitlater != null)
+            {
+                submitlater.SetActive(false); // Destroy only takes effect at the end of the frame
+                GameObject.Destroy(submitlater);
             }
         }
 
@@ -152,6 +163,7 @@ namespace PlayFirst
             BS_Utils.Utilities.BSEvents.gameSceneLoaded -= BSEvents_gameSceneLoaded;
             BS_Utils.Utilities.BSEvents.energyReachedZero -= BSEvents_energyReachedZero;
             BS_Utils.Utilities.BSEvents.menuSceneLoaded -= BSEvents_menuSceneLoaded;
+            BS_Utils.Utilities.BSEvents.LevelFinished -= BSEvents_LevelFinished;
 
             if (submitlater != null)
             {
